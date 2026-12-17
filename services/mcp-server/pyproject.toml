@@ -3,9 +3,10 @@ name = "infratools-mcp"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-    # >=1.27.0 for latest FastMCP features; server functionality is in the base package
+    # >=1.30.0 for CVE-2026-115563; <2 because ddtrace's mcp integration targets the 1.x API.
+    # Server functionality is in the base package
     # (the [server] extra was removed in mcp 1.x — ddtrace MCP auto-instrumentation requires >=1.10.0)
-    "mcp>=1.27.0",
+    "mcp>=1.30.0,<2",
     "fastapi>=0.136.0",
     "uvicorn[standard]>=0.44.0",
     "httpx>=0.28.1",

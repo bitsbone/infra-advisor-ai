@@ -62,6 +62,14 @@ The Python and .NET paths intentionally differ. See [Instrumentation paths](/inf
 - Azure owns the resources inside the AKS node resource group. Change their desired behavior through AKS, Bicep, or Kubernetes—not by editing node resources directly.
 - Check the current Makefile and manifests before using commands copied from historical notes.
 
+## Keep container images patchable
+
+Datadog Cloud Security scans every image the cluster runs, so a Dockerfile's runtime stage is what gets reported.
+
+- Runtime stages run the distro's package upgrade (`apt-get upgrade -y` on Debian and Ubuntu, `apk upgrade --no-cache` on Alpine) so a rebuild picks up OS security fixes that landed after the base tag was published.
+- Python images bind-mount `uv` for the `uv sync --frozen` step (`RUN --mount=from=ghcr.io/astral-sh/uv:latest,...`) instead of copying it into the image. The `uv` binary is a build tool; shipping it adds its compiled Rust crates to the scanned image.
+- Pin a transitive dependency directly (for example, a `PackageReference` or a `uv lock --upgrade-package` bump) only to reach a patched release, and say which advisory it addresses next to the pin.
+
 ## Document the learning, not the patch
 
 A feature change should improve the public learning experience when it changes a durable behavior, concept, experiment, or verification path. It does not automatically justify a new page or a fixed page template.

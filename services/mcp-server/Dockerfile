@@ -4,8 +4,11 @@ LABEL org.opencontainers.image.title="mcp-server" \
       org.opencontainers.image.description="Python MCP server exposing InfraAdvisor's infrastructure-data tools (NBI, EIA, FEMA, TWDB, ERCOT, knowledge base) over the Model Context Protocol." \
       org.opencontainers.image.source="https://github.com/bitsbone/infra-advisor-ai"
 
-# Install uv
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+# Pull Debian security updates published after the base image was built
+# (glibc, openssl, shadow, libzstd); the slim tag lags the security archive.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -13,7 +16,10 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 
 # Install production dependencies (no dev extras)
-RUN uv sync --no-dev --frozen
+# uv is bind-mounted for this step only, so its binary (and the Rust crates
+# compiled into it) never ships in the runtime image.
+RUN --mount=from=ghcr.io/astral-sh/uv:latest,source=/uv,target=/bin/uv \
+    uv sync --no-dev --frozen
 
 # Copy application source
 COPY src/ ./src/

@@ -4,16 +4,23 @@ LABEL org.opencontainers.image.title="auth-api" \
       org.opencontainers.image.description="Auth API for InfraAdvisor AI — owns user identity and bearer token issuance/validation." \
       org.opencontainers.image.source="https://github.com/bitsbone/infra-advisor-ai"
 
-WORKDIR /app
+# Pull Debian security updates published after the base image was built
+# (glibc, openssl, shadow, libzstd); the slim tag lags the security archive.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+WORKDIR /app
 
 # Install from the committed lockfile, like agent-api and mcp-server. The old
 # `uv pip install --system .` ignored uv.lock, so each build re-resolved: when
 # SQLAlchemy 2.1 made psycopg 3 the default postgresql:// driver, a fresh image
 # crashed on import with "No module named 'psycopg'".
 COPY pyproject.toml uv.lock ./
-RUN uv sync --no-dev --frozen
+# uv is bind-mounted for this step only, so its binary (and the Rust crates
+# compiled into it) never ships in the runtime image.
+RUN --mount=from=ghcr.io/astral-sh/uv:latest,source=/uv,target=/bin/uv \
+    uv sync --no-dev --frozen
 
 COPY src/ ./src/
 
