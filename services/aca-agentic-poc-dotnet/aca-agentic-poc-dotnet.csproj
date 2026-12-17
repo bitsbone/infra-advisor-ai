@@ -18,6 +18,11 @@
     <PackageReference Include="Microsoft.Agents.AI" Version="1.6.0" />
     <PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.6.0" />
 
+    <!-- Lift the transitive System.Text.Json 10.0.8 (pulled in by
+         Microsoft.Extensions.AI on net9.0) to the patched servicing release
+         for CVE-2026-136570 / CVE-2026-128145. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+
     <!-- Pure OpenTelemetry SDK — no dd-trace-dotnet in either the
          managed-agent or serverless-init-sidecar deployment of this app.
          See TelemetrySetup.cs for why this app lets the SDK's own env-var

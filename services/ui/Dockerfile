@@ -19,7 +19,10 @@ ENV VITE_APP_VERSION=$VITE_APP_VERSION
 RUN npm run build
 
 # Serve stage — NGINX
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
+
+# Pick up Alpine security fixes (busybox, expat, libxml2) newer than the base image.
+RUN apk upgrade --no-cache
 
 LABEL org.opencontainers.image.title="ui" \
       org.opencontainers.image.description="React UI for InfraAdvisor AI — conversation navigation, streaming responses, evidence cards, and browser observability, served by nginx." \
