@@ -1,4 +1,4 @@
-.PHONY: deploy-infra deploy-k8s create-synthetic-user-secret seed-dev setup-dev-deploy-identity create-synthetic-user check-env create-ghcr-secret create-mcp-server-secret create-mcp-server-dotnet-secret create-agent-api-secret create-agent-api-dotnet-secret create-load-generator-secret create-postgres-secret create-redis-secret create-auth-api-secret create-dd-postgres-secret create-mailpit-secret create-secrets redeploy-mailpit setup-postgres-dbm apply-datadog-agent otel-poc run-otel-poc build-otel-poc otel-maf-poc run-otel-maf-poc build-otel-maf-poc start-otel-collector stop-otel-collector logs-otel-collector run-ios run-android run-prism-ios help
+.PHONY: deploy-infra deploy-k8s create-synthetic-user-secret seed-dev setup-dev-deploy-identity create-synthetic-user check-env create-mcp-server-secret create-mcp-server-dotnet-secret create-agent-api-secret create-agent-api-dotnet-secret create-load-generator-secret create-postgres-secret create-redis-secret create-auth-api-secret create-dd-postgres-secret create-mailpit-secret create-secrets redeploy-mailpit setup-postgres-dbm apply-datadog-agent otel-poc run-otel-poc build-otel-poc otel-maf-poc run-otel-maf-poc build-otel-maf-poc start-otel-collector stop-otel-collector logs-otel-collector run-ios run-android run-prism-ios help
 
 # Load .env for normal local operation. Set SKIP_DOTENV=1 for documentation,
 # static analysis, and dry runs so Make never expands local credentials.
@@ -27,9 +27,6 @@ else
 # Forced, so a NAMESPACE from .env can never send dev secrets or manifests to prod.
 override NAMESPACE := infra-advisor-$(ENV)
 endif
-GHCR_PAT ?=
-GHCR_USERNAME ?=
-GITHUB_EMAIL ?=
 MAUI_PROJECT ?= mobile/cross-platform/maui/src/InfraAdvisor.Mobile/InfraAdvisor.Mobile.csproj
 MAUI_IOS_CONFIGURATION ?= Debug
 MAUI_IOS_RUNTIME_IDENTIFIER ?= iossimulator-arm64
@@ -108,7 +105,6 @@ check-env: ## Verify all required env vars are set before deploying
 		AZURE_OPENAI_ENDPOINT AZURE_OPENAI_API_KEY \
 		AZURE_SEARCH_ENDPOINT AZURE_SEARCH_API_KEY AZURE_STORAGE_CONNECTION_STRING \
 		EIA_API_KEY SAMGOV_API_KEY DD_API_KEY \
-		GHCR_PAT GITHUB_EMAIL \
 		POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB \
 		DD_POSTGRES_PASSWORD \
 		DATABASE_URL JWT_SECRET \
@@ -350,19 +346,6 @@ setup-postgres-dbm: ## Create Datadog monitoring user + grants in Postgres (run 
 		DD_POSTGRES_PASSWORD='$(DD_POSTGRES_PASSWORD)' \
 		bash k8s/postgres/setup-dbm.sh
 
-create-ghcr-secret: ## Create ghcr-pull-secret K8s Secret in infra-advisor namespace
-	@if [ -z "$(GHCR_PAT)" ]; then echo "ERROR: GHCR_PAT is not set"; exit 1; fi
-	@if [ -z "$(GHCR_USERNAME)" ]; then echo "ERROR: GHCR_USERNAME is not set"; exit 1; fi
-	@if [ -z "$(GITHUB_EMAIL)" ]; then echo "ERROR: GITHUB_EMAIL is not set"; exit 1; fi
-	@kubectl create secret docker-registry ghcr-pull-secret \
-		--namespace $(NAMESPACE) \
-		--docker-server=ghcr.io \
-		--docker-username=$(GHCR_USERNAME) \
-		--docker-password=$(GHCR_PAT) \
-		--docker-email=$(GITHUB_EMAIL) \
-		--dry-run=client -o yaml | kubectl apply -f -
-	@echo "✓ ghcr-pull-secret created in namespace $(NAMESPACE)"
-
 deploy-k8s: check-env ## Apply the Kustomize overlay for ENV (default prod; ENV=dev for infra-advisor-dev)
 ifeq ($(ENV),prod)
 	@echo "→ Applying namespaces..."
@@ -382,8 +365,7 @@ endif
 
 	@echo "→ Skipping k8s/datadog/ — Datadog deployed via Operator (datadog/datadog-agent.yaml)"
 
-	@echo "→ Creating GHCR pull secret and application secrets in $(NAMESPACE)..."
-	$(MAKE) create-ghcr-secret
+	@echo "→ Creating application secrets in $(NAMESPACE)..."
 	$(MAKE) create-mailpit-secret
 	$(MAKE) create-mcp-server-secret
 	$(MAKE) create-mcp-server-dotnet-secret

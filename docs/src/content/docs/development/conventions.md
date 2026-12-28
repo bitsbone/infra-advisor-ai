@@ -47,7 +47,7 @@ The chat-artifact contract is the reference implementation of this rule.
 
 ## Kubernetes identity is consistent
 
-Workloads use the correct namespace, a stable application label, Unified Service Tagging labels, and the namespace-local GHCR pull secret. Service, environment, and version values must agree between pod labels and runtime telemetry.
+Workloads use the correct namespace, a stable application label, and Unified Service Tagging labels. They pull GHCR images anonymously, without `imagePullSecrets`. Service, environment, and version values must agree between pod labels and runtime telemetry.
 
 Use immutable image identity for releases. A literal `latest` tag is not a useful version attribute and can prevent platforms from recognizing an update.
 

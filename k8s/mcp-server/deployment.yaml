@@ -23,8 +23,6 @@ spec:
       annotations:
         ad.datadoghq.com/mcp-server.logs: '[{"source":"python","service":"infra-advisor-mcp-server"}]'
     spec:
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: mcp-server
           image: ghcr.io/bitsbone/infra-advisor-ai/mcp-server:latest
@@ -70,10 +68,11 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 24
+          # CPU request sized from the 30-day peak (7m); the limit still allows bursts.
           resources:
             requests:
               memory: "256Mi"
-              cpu: "250m"
+              cpu: "100m"
             limits:
               memory: "512Mi"
               cpu: "500m"

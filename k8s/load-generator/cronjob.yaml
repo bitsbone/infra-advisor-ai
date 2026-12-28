@@ -25,8 +25,6 @@ spec:
           annotations:
             ad.datadoghq.com/load-generator.logs: '[{"source":"python","service":"infra-advisor-load-generator"}]'
         spec:
-          imagePullSecrets:
-            - name: ghcr-pull-secret
           restartPolicy: OnFailure
           containers:
             - name: load-generator

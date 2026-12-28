@@ -34,8 +34,6 @@ spec:
         # API Security requires .NET tracer 3.44.0 or newer.
         admission.datadoghq.com/dotnet-lib.version: "3.44.0"
     spec:
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: agent-api-dotnet
           image: ghcr.io/bitsbone/infra-advisor-ai/agent-api-dotnet:latest
@@ -88,10 +86,11 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 24
+          # CPU request sized from the 30-day peak (38m); the limit still allows bursts.
           resources:
             requests:
               memory: "256Mi"
-              cpu: "250m"
+              cpu: "100m"
             limits:
               memory: "512Mi"
               cpu: "500m"

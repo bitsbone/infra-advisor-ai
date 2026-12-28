@@ -26,8 +26,6 @@ spec:
       annotations:
         ad.datadoghq.com/agent-api.logs: "[{\"source\":\"python\",\"service\":\"infra-advisor-agent-api\"}]"
     spec:
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: agent-api
           image: ghcr.io/bitsbone/infra-advisor-ai/agent-api:latest
@@ -74,10 +72,12 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 24
+          # CPU request sized from the 30-day peak (152m); the limit still allows bursts.
+          # The HPA targets 70% of this request, so the peak stays below its scale-out point.
           resources:
             requests:
               memory: "512Mi"
-              cpu: "500m"
+              cpu: "250m"
             limits:
               memory: "1Gi"
               cpu: "1000m"

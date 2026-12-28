@@ -7,7 +7,6 @@ Global infrastructure consulting firm AI assistant. Refer to `@docs/src/content/
 ### Build & Verify Commands
 
 - **Infrastructure:** `make deploy-infra` (Bicep IaC)
-- **K8s Auth:** `make create-ghcr-secret` (Run before `deploy-k8s`)
 - **Deployment:** `make deploy-k8s` (All manifests)
 - **Testing:** `uv run pytest -x services/<service>/tests/`
 - **Monitoring:** \* `kubectl get pods -n infra-advisor` (dev: `-n infra-advisor-dev`)
@@ -48,7 +47,7 @@ Global infrastructure consulting firm AI assistant. Refer to `@docs/src/content/
 - **Security:** Never hardcode server-side secrets. Use `os.environ["VAR_NAME"]` and fail fast.
 - **Schema:** Do not modify NBI field names; use exact names from PRD Section 3.
 - **Orchestration:** \* Namespace: `infra-advisor` is prod; `infra-advisor-dev` is the shared PR-testing namespace, built only from `k8s/overlays/dev` (Exceptions: `kafka`, `datadog`). Never apply dev changes to `infra-advisor`; see `docs/src/content/docs/deployment/environments.md`.
-  - Manifests: Must include `imagePullSecrets: [{name: ghcr-pull-secret}]`.
+  - Manifests: GHCR packages are public, so workloads pull anonymously. Do not add `imagePullSecrets` for GHCR: a stale credential makes the kubelet fail with 403 instead of falling back to an anonymous pull.
   - Registry: `ghcr.io/bitsbone/infra-advisor-ai/<service>:latest`.
 - **Public ingress:** The UI pod's nginx is the only LoadBalancer. Adding a service with a public subpath requires (1) a `location ^~ /<subpath>/` block in `services/ui/nginx/default.conf.template`, (2) the upstream configured with its subpath (e.g. `MP_WEBROOT`, `--root-path`), and (3) a UI image rebuild (the template is `COPY`'d at build time and rendered with `K8S_NAMESPACE`/`APP_ENV` at container start). Full rules in `@docs/src/content/docs/agent-guides/core-conventions.md` § Public ingress routing.
 

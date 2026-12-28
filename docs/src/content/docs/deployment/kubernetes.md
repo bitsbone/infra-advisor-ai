@@ -47,7 +47,7 @@ The public UI service routes to `auth-api`, `agent-api`, and `agent-api-dotnet`.
 
 PostgreSQL runs as one replica on a ReadWriteOnce disk, so its Deployment uses the `Recreate` strategy: Kubernetes stops the old pod before starting the new one. A rolling update would need CPU for a second Postgres pod and could not attach the disk on another node, so it would stay `Pending`. Expect a short database outage during each Postgres rollout; verify with `kubectl rollout status deployment/postgres -n <namespace>`.
 
-Secrets are split by responsibility: registry pull, each service's external credentials, PostgreSQL, Redis, Datadog DBM, and Mailpit. All GHCR workloads reference the namespace-local `ghcr-pull-secret`.
+Secrets are split by responsibility: each service's external credentials, PostgreSQL, Redis, Datadog DBM, and Mailpit. There is no registry pull secret: the GHCR packages are public, so the kubelet pulls them anonymously. Leave `imagePullSecrets` off GHCR workloads, because when a listed secret holds a rejected token the pull fails with 403 rather than falling back to an anonymous pull.
 
 ## Kafka namespace
 
