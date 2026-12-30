@@ -25,8 +25,10 @@ def span_events(monkeypatch):
     events: list = []
     build_event = LLMObs._llmobs_span_event
 
-    def capture(self, span):
-        event = build_event(self, span)
+    # Pass extra arguments through: ddtrace 4.18 added a parameter to this
+    # private method.
+    def capture(self, span, *args, **kwargs):
+        event = build_event(self, span, *args, **kwargs)
         events.append(event)
         return event
 

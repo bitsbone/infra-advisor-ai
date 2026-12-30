@@ -117,6 +117,8 @@ export default defineConfig({
                         attrs: { target: '_blank', rel: 'noopener noreferrer' },
                     },
                 ],
+                // lucode-starlight 1.0 made the page-title "AI tools" menu opt-in.
+                docs: { includeAiUtilities: true },
                 footerText: 'Built with [Lucode Starlight](https://github.com/lucas-labs/lucode-starlight-theme). Powered by Datadog & Azure.',
             }),
         ],
