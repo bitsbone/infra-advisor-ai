@@ -23,8 +23,6 @@ spec:
       annotations:
         ad.datadoghq.com/auth-api.logs: "[{\"source\":\"python\",\"service\":\"infra-advisor-auth-api\"}]"
     spec:
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: auth-api
           image: ghcr.io/bitsbone/infra-advisor-ai/auth-api:latest

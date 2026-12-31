@@ -35,7 +35,6 @@ You need:
 - an Azure subscription and an identity authorized to deploy the Bicep resources;
 - Azure OpenAI model access in the selected regions;
 - a Datadog organization and API key for the Agent;
-- a GHCR identity that can pull the repository's private images;
 - authorized external-provider keys used by the current `check-env` contract;
 - permission to install or manage the required Kubernetes operators.
 
@@ -64,7 +63,7 @@ Some feature inputs are optional at the individual secret-target level—for exa
 ## Secret handling
 
 - Keep `.env` ignored and never attach it to issues, logs, or prompts.
-- Kubernetes secrets (including `ghcr-pull-secret`) are namespace-scoped; create them per namespace.
+- Kubernetes secrets are namespace-scoped; create them per namespace. Images need no pull secret because the GHCR packages are public.
 - Store CI keys and signing material in the platform secret store.
 - Rotate any value that appears in shell output, a committed file, or an exported artifact unexpectedly.
 

@@ -15,8 +15,6 @@ spec:
         tags.datadoghq.com/env: dev
     spec:
       restartPolicy: Never
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: seed
           # Reuses agent-api's image for its Python, httpx and SQLAlchemy.

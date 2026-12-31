@@ -57,7 +57,8 @@ The Python and .NET paths intentionally differ. See [Instrumentation paths](/inf
 ## Respect deployment ownership
 
 - Application workloads use the `infra-advisor` namespace; Kafka and Datadog have dedicated namespaces.
-- Application deployments that pull private images require the repository's GHCR pull secret.
+- GHCR packages are public and pulled anonymously. Do not add a GHCR pull secret: an expired or rejected token blocks every rollout that lists it, while the old pods keep serving and hide the failure.
+- Set CPU requests from observed usage (for example, the 30-day peak of `kubernetes.cpu.usage.total`) rather than guesses. Requests reserve node capacity whether or not they are used, and a rollout needs room for its replacement pods.
 - `make deploy-k8s` and the Datadog Operator workflow have separate ownership. Do not assume one installs the other.
 - Azure owns the resources inside the AKS node resource group. Change their desired behavior through AKS, Bicep, or Kubernetes—not by editing node resources directly.
 - Check the current Makefile and manifests before using commands copied from historical notes.

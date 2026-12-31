@@ -41,12 +41,13 @@ def test_overlays_exist():
     assert "prod" in OVERLAYS
 
 
-def test_ghcr_workloads_have_pull_secret(overlay):
+def test_ghcr_workloads_pull_anonymously(overlay):
+    """GHCR packages are public; a stale pull secret makes the kubelet send bad credentials and fail with 403."""
     _, objects = overlay
     for obj, spec in pod_specs(objects):
         if not any(c["image"].startswith("ghcr.io/") for c in spec["containers"]):
             continue
-        assert {"name": "ghcr-pull-secret"} in spec.get("imagePullSecrets", []), obj["metadata"]["name"]
+        assert {"name": "ghcr-pull-secret"} not in spec.get("imagePullSecrets", []), obj["metadata"]["name"]
 
 
 def test_prod_stays_in_prod_namespaces():

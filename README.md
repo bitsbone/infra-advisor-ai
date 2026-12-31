@@ -208,7 +208,6 @@ kubelogin convert-kubeconfig -l azurecli
 ### 3. Create Kubernetes secrets
 
 ```bash
-make create-ghcr-secret          # GHCR imagePullSecret
 make create-secrets              # all application secrets (reads from .env)
 ```
 
