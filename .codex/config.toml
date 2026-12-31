@@ -14,3 +14,10 @@ args = [
     "kubernetes-mcp-server@latest",
     "--read-only",
 ]
+
+[mcp_servers.react-flow]
+command = "npx"
+args = [
+    "-y",
+    "@yeshsurya/react-flow-mcp-server",
+]
